@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Monetin Showcase</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Kumpulan karya siap pakai dari kreator Monetin: produk digital, jasa, template, kelas, dan AI tools.">
+<meta name="theme-color" content="#090c0b">
+<meta property="og:title" content="Monetin Showcase">
+<meta property="og:description" content="Kumpulan karya siap pakai dari kreator Monetin: produk digital, jasa, template, kelas, dan AI tools.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<script>
+(() => {
+  try {
+    const t = localStorage.getItem('monetin-theme');
+    if (t === 'light' || t === 'dark') {
+      document.documentElement.dataset.theme = t;
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.content = t === 'light' ? '#f6f7f6' : '#090c0b';
+    }
+  } catch {}
+})();
+</script>
+<link rel="preload" href="assets/font/albert-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/font/newsreader-display-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/font/newsreader-display-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<div class="progres" id="progres" aria-hidden="true"></div>
+<a class="lewati" href="#isi" id="lewati">Langsung ke isi</a>
+
+<header id="bilah">
+  <div class="bilah-dalam">
+    <a class="merek" href="#beranda">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 18V6l7 8.5L19 6v12"/></svg>
+      </span>
+      <span class="merek-teks">Monetin <i>Showcase</i></span>
+    </a>
+
+    <nav class="bagian" id="bagian" aria-label="Seksi halaman utama">
+      <a href="#beranda" data-bagian="unggulan">Unggulan</a>
+      <a href="#beranda" data-bagian="baru">Baru</a>
+      <a href="#beranda" data-bagian="video">Video</a>
+      <a href="#beranda" data-bagian="kreator">Kreator</a>
+    </nav>
+
+    <div class="bilah-kanan">
+      <button type="button" id="buka-cari" aria-label="Buka pencarian cepat (Command+K atau /)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        <span>Cari karya, kreator...</span>
+        <kbd class="kunci" aria-hidden="true">⌘K</kbd>
+      </button>
+
+      <button type="button" id="ganti-tema" class="tombol-ikon" aria-label="Ganti ke mode terang" title="Ganti tema (Gelap / Terang)">
+        <svg class="ikon-matahari" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        <svg class="ikon-bulan" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+
+      <a class="ajak" href="#pajang-karya">
+        <span>Pajang karya</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="utama">
+  <section class="hero" id="hero" hidden>
+    <div class="hero-cahaya" aria-hidden="true"></div>
+    <div class="hero-teks">
+      <p class="label">00 // MONETIN SHOWCASE</p>
+      <h1 tabindex="-1">Karya siap pakai dari <em>kreator</em> Monetin</h1>
+      <p class="sub">Produk digital, jasa, template, kelas, dan AI tools pilihan yang bisa langsung kamu pakai hari ini.</p>
+
+      <div class="telemetri" id="telemetri" aria-label="Ringkasan etalase"></div>
+
+      <form id="form-cari" role="search">
+        <label class="sr" for="cari">Cari nama karya, kreator, atau kata kunci</label>
+        <svg class="cari-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        <input id="cari" type="search" placeholder="Cari karya, kreator atau kata kunci" autocomplete="off" enterkeyhint="search">
+        <button type="button" id="hapus-cari" aria-label="Hapus pencarian" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+        <button type="button" id="hero-palet" class="kunci-tombol" aria-label="Buka command palette" title="Buka Command Palette (⌘K)">
+          <kbd class="kunci">⌘K</kbd>
+        </button>
+      </form>
+
+      <div class="pintasan-cari" id="pintasan-cari" aria-label="Pencarian cepat">
+        <span class="pintasan-label">Coba:</span>
+        <button type="button" data-cepat="AI">AI Tools</button>
+        <button type="button" data-cepat="Notion">Notion</button>
+        <button type="button" data-cepat="keuangan">Keuangan</button>
+        <button type="button" data-cepat="copywriting">Copywriting</button>
+      </div>
+    </div>
+
+    <div class="kipas-panggung">
+      <ul class="kipas" id="kipas" aria-label="Contoh karya pilihan"></ul>
+    </div>
+  </section>
+
+  <nav class="kategori" id="kategori" aria-label="Kategori karya" hidden></nav>
+  <p class="sr" id="kabar" role="status"></p>
+  <div id="isi"><noscript><p class="lebar">Aktifkan JavaScript di browser untuk melihat daftar karya.</p></noscript></div>
+</main>
+
+<footer id="kaki"></footer>
+
+<dialog id="pemutar" aria-labelledby="judul-video">
+  <div class="layar"></div>
+  <div class="bawah">
+    <div>
+      <p class="modal-label">VIDEO DEMO</p>
+      <h2 id="judul-video"></h2>
+      <p class="modal-sub"></p>
+    </div>
+    <a class="tombol" href="#beranda">Lihat detail karya</a>
+  </div>
+  <button type="button" class="tutup" aria-label="Tutup video">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button>
+</dialog>
+
+<dialog id="palet" aria-label="Command Palette">
+  <div class="palet-kotak">
+    <div class="palet-atas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <label class="sr" for="palet-cari">Ketik untuk mencari karya, kreator, kategori, atau aksi</label>
+      <input id="palet-cari" type="search" placeholder="Cari karya, kreator, kategori, atau perintah..." autocomplete="off">
+      <button type="button" class="palet-tutup" id="palet-tutup" aria-label="Tutup command palette"><kbd class="kunci">ESC</kbd></button>
+    </div>
+    <div class="palet-hasil" id="palet-hasil" role="listbox" aria-label="Hasil command palette"></div>
+    <div class="palet-kaki" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> Navigasi</span>
+      <span><kbd>↵</kbd> Buka</span>
+      <span><kbd>ESC</kbd> Tutup</span>
+    </div>
+  </div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
