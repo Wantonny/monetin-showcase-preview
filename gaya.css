@@ -274,97 +274,722 @@ header.tergulir .bilah-dalam{
 .ajak:hover{background:var(--aksen-tua)}
 .ajak:hover svg{transform:translate(2px,-2px)}
 
-/* Hero spasial */
-.hero{
-  position:relative;
-  text-align:center;
-  overflow-x:clip;
-  padding-top:clamp(18px,2.4vw,34px);
-}
-.hero-cahaya{
-  position:absolute;
-  top:-160px;left:50%;
-  width:min(960px,130vw);
-  height:540px;
-  transform:translateX(-50%);
-  background:radial-gradient(ellipse at 50% 35%,rgba(var(--cahaya-rgb)/.14),rgba(var(--cahaya-rgb)/.04) 42%,transparent 72%);
+/* ==========================================================================
+   PORTAL AWAL: Layar gelap obsidian, logo & teks Monetin berkelip,
+   cursor mendekat -> muncul CLICK ME -> ditekan tersedot masuk ke dunia 3D
+   ========================================================================== */
+body.portal-aktif{overflow:hidden}
+body.portal-aktif header,
+body.portal-aktif main,
+body.portal-aktif footer{
+  opacity:0;
   pointer-events:none;
-  z-index:-1;
 }
-.hero-teks{
+body.portal-selesai header,
+body.portal-selesai main,
+body.portal-selesai footer{
+  transition:opacity .7s var(--ease);
+}
+
+.portal-layar{
+  position:fixed;
+  inset:0;
+  z-index:80;
+  display:grid;
+  place-items:center;
+  background:#050807;
+  color:#eef3f0;
+  overflow:hidden;
+  user-select:none;
+  transition:opacity .55s var(--ease),visibility .55s;
+}
+.portal-layar.hilang{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+#portal-kanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+}
+.portal-vignette{
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at 50% 50%,transparent 28%,rgba(3,5,4,.72) 86%,#030504 100%);
+  pointer-events:none;
+}
+.portal-flash{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(circle at 50% 50%,rgba(238,255,247,.95),rgba(46,229,157,.58) 32%,rgba(5,8,7,0) 70%);
+}
+.portal-layar.tersedot .portal-flash{
+  animation:portalKilat 1.35s cubic-bezier(.18,.86,.24,1) forwards;
+}
+
+/* Custom floating cursor reticle saat kursor mendekati portal */
+.portal-kursor{
+  position:fixed;
+  left:0;top:0;
+  z-index:5;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  pointer-events:none;
+  opacity:0;
+  transform:translate3d(var(--cx,-200px),var(--cy,-200px),0) translate(-12px,-50%) scale(.82);
+  transition:opacity .28s var(--ease),transform .18s ease-out;
+}
+.portal-layar.dekat .portal-kursor{
+  opacity:1;
+  transform:translate3d(var(--cx,-200px),var(--cy,-200px),0) translate(16px,-50%) scale(1);
+}
+.portal-layar.dekat:has(.portal-inti:hover) .portal-kursor{opacity:0}
+.portal-layar.tersedot .portal-kursor{opacity:0;transition:opacity .12s}
+.pk-ring{
+  width:10px;height:10px;
+  border-radius:50%;
+  background:#2ee59d;
+  box-shadow:0 0 14px rgba(46,229,157,.85);
+}
+.pk-teks{
+  padding:5px 11px;
+  border-radius:999px;
+  background:rgba(5,12,9,.86);
+  border:1px solid rgba(46,229,157,.55);
+  backdrop-filter:blur(10px);
+  color:#2ee59d;
+  font:600 11px/1 var(--mono);
+  letter-spacing:.16em;
+  white-space:nowrap;
+  box-shadow:0 10px 28px -8px rgba(46,229,157,.45);
+}
+
+/* Inti portal (tombol tengah yang magnetik) */
+.portal-inti{
+  position:relative;
+  z-index:3;
+  width:clamp(260px,34vw,380px);
+  aspect-ratio:1;
+  border:0;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,rgba(46,229,157,.09),rgba(46,229,157,.02) 48%,transparent 72%);
+  color:#eef3f0;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  cursor:pointer;
+  transform:translate3d(var(--mx,0px),var(--my,0px),0) scale(1);
+  transition:transform .38s var(--ease);
+}
+.portal-inti:focus-visible{
+  outline:2px solid #2ee59d;
+  outline-offset:10px;
+}
+.portal-layar.dekat .portal-inti{
+  background:radial-gradient(circle at 50% 50%,rgba(46,229,157,.16),rgba(46,229,157,.04) 52%,transparent 74%);
+}
+.portal-layar.tersedot .portal-inti{
+  animation:portalSedot 1.25s cubic-bezier(.55,.04,.84,.25) forwards;
+  pointer-events:none;
+}
+
+/* Cincin spasial konsentris */
+.cincin{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  pointer-events:none;
+  transition:transform .55s var(--spring),border-color .35s,opacity .35s;
+}
+.cincin-1{
+  inset:12%;
+  border:1px solid rgba(46,229,157,.22);
+  border-top-color:rgba(46,229,157,.72);
+  animation:putarCincin 14s linear infinite;
+}
+.cincin-2{
+  inset:2%;
+  border:1px dashed rgba(238,243,240,.13);
+  animation:putarCincin 26s linear infinite reverse;
+}
+.cincin-3{
+  inset:-10%;
+  border:1px solid rgba(46,229,157,.08);
+  opacity:.65;
+  transform:scale(.94);
+}
+.portal-layar.dekat .cincin-1{
+  border-color:rgba(46,229,157,.42);
+  border-top-color:#2ee59d;
+  transform:scale(1.06);
+  animation-duration:5.5s;
+}
+.portal-layar.dekat .cincin-2{
+  border-color:rgba(46,229,157,.28);
+  transform:scale(1.1);
+  animation-duration:9s;
+}
+.portal-layar.dekat .cincin-3{
+  opacity:1;
+  border-color:rgba(46,229,157,.22);
+  transform:scale(1.06);
+}
+
+/* Sudut bidik viewfinder */
+.sudut-bidik{
+  position:absolute;
+  width:16px;height:16px;
+  border-color:rgba(46,229,157,.38);
+  border-style:solid;
+  border-width:0;
+  opacity:.4;
+  transition:transform .42s var(--spring),opacity .3s,border-color .3s;
+  pointer-events:none;
+}
+.sb-tl{top:10%;left:10%;border-top-width:1.5px;border-left-width:1.5px}
+.sb-tr{top:10%;right:10%;border-top-width:1.5px;border-right-width:1.5px}
+.sb-bl{bottom:10%;left:10%;border-bottom-width:1.5px;border-left-width:1.5px}
+.sb-br{bottom:10%;right:10%;border-bottom-width:1.5px;border-right-width:1.5px}
+.portal-layar.dekat .sudut-bidik{opacity:1;border-color:#2ee59d}
+.portal-layar.dekat .sb-tl{transform:translate(-10px,-10px)}
+.portal-layar.dekat .sb-tr{transform:translate(10px,-10px)}
+.portal-layar.dekat .sb-bl{transform:translate(-10px,10px)}
+.portal-layar.dekat .sb-br{transform:translate(10px,10px)}
+
+/* Logo & teks Monetin yang berkelip futuristik */
+.portal-konten{
+  position:relative;
+  z-index:2;
   display:flex;
   flex-direction:column;
   align-items:center;
-  padding:0 var(--tepi);
+  gap:10px;
+  text-align:center;
 }
-.label{
-  font:500 12px/1 var(--mono);
+.portal-logo{
+  width:68px;height:68px;
+  display:grid;place-items:center;
+  filter:drop-shadow(0 0 22px rgba(46,229,157,.42));
+  animation:kelipLogo 3.6s ease-in-out infinite;
+  transition:transform .4s var(--spring),filter .35s;
+}
+.portal-logo svg{width:64px;height:64px}
+.pl-frame{
+  fill:rgba(46,229,157,.1);
+  stroke:#2ee59d;
+  stroke-width:1.6;
+}
+.pl-m{
+  fill:none;
+  stroke:#eef3f0;
+  stroke-width:2.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.portal-judul{
+  font:700 clamp(26px,3.2vw,38px)/1 var(--sans);
+  letter-spacing:.26em;
+  text-indent:.26em;
+  color:#eef3f0;
+  text-shadow:0 0 24px rgba(46,229,157,.28);
+  animation:kelipTeks 4.2s ease-in-out infinite;
+}
+.portal-sub{
+  font:500 11px/1 var(--mono);
+  letter-spacing:.22em;
+  color:rgba(147,162,154,.82);
+}
+.portal-layar.dekat .portal-logo{
+  transform:scale(1.1);
+  filter:drop-shadow(0 0 32px rgba(46,229,157,.78));
+  animation-duration:1.4s;
+}
+
+/* Badge CLICK ME muncul mulus saat kursor mendekat */
+.portal-clickme{
+  margin-top:10px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 18px;
+  border-radius:999px;
+  background:rgba(46,229,157,.14);
+  border:1px solid rgba(46,229,157,.62);
+  color:#2ee59d;
+  font:600 12.5px/1 var(--mono);
   letter-spacing:.18em;
+  opacity:0;
+  transform:translateY(12px) scale(.88);
+  box-shadow:0 0 26px -6px rgba(46,229,157,.5);
+  transition:opacity .32s var(--ease),transform .42s var(--spring),background-color .25s,color .25s;
+}
+.portal-layar.dekat .portal-clickme,
+.portal-inti:focus-visible .portal-clickme{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.portal-inti:hover .portal-clickme{
+  background:#2ee59d;
+  color:#051a11;
+}
+.pcm-bracket{opacity:.65}
+
+.portal-bawah{
+  position:fixed;
+  left:var(--tepi);right:var(--tepi);bottom:24px;
+  z-index:4;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  transition:opacity .25s;
+}
+.portal-layar.tersedot .portal-bawah{opacity:0}
+.portal-status{
+  font:500 11px/1.2 var(--mono);
+  letter-spacing:.14em;
+  color:rgba(147,162,154,.7);
+}
+.portal-lewati{
+  border:1px solid rgba(238,243,240,.14);
+  background:rgba(16,21,19,.55);
+  color:rgba(238,243,240,.72);
+  padding:8px 14px;
+  border-radius:999px;
+  font:500 12px/1 var(--mono);
+  transition:border-color .2s,color .2s,background-color .2s;
+}
+.portal-lewati:hover{border-color:#2ee59d;color:#2ee59d;background:rgba(46,229,157,.1)}
+
+/* ==========================================================================
+   DUNIA 3D VIRTUAL MONETIN: Ruang Pameran Spasial Interaktif
+   ========================================================================== */
+.dunia-3d{
+  position:relative;
+  min-height:calc(100dvh - 76px);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:clamp(12px,1.8vw,22px) var(--tepi) clamp(20px,2.5vw,32px);
+  overflow:clip;
+  isolation:isolate;
+}
+#dunia-kanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-2;
+  pointer-events:none;
+}
+.dunia-cahaya{
+  position:absolute;
+  top:-120px;left:50%;
+  width:min(1080px,130vw);
+  height:560px;
+  transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 42%,rgba(var(--cahaya-rgb)/.14),rgba(var(--cahaya-rgb)/.03) 48%,transparent 72%);
+  pointer-events:none;
+  z-index:-1;
+}
+
+.dunia-atas{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:12px 20px;
+  position:relative;
+  z-index:4;
+}
+.dunia-identitas{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font:500 11.5px/1 var(--mono);
+  letter-spacing:.12em;
+}
+.dunia-kode{
   color:var(--aksen);
-  margin-bottom:14px;
-  text-transform:uppercase;
+  padding:6px 11px;
+  border-radius:999px;
+  border:1px solid var(--aksen-garis);
+  background:var(--aksen-lembut);
 }
-.hero h1{
-  max-width:14ch;
-  font-size:clamp(40px,5.4vw,76px);
-  line-height:.98;
+.dunia-hitung{
+  color:var(--redup);
+  font-variant-numeric:tabular-nums;
+}
+.dunia-judul{
+  text-align:center;
+  font-size:clamp(22px,2.6vw,34px);
   font-weight:600;
-  letter-spacing:-.04em;
+  letter-spacing:-.03em;
+  line-height:1.05;
 }
-.hero em{
+.dunia-judul em{
   font-family:var(--serif);
   font-style:italic;
   font-weight:400;
   color:var(--aksen);
-  letter-spacing:-.02em;
 }
-.sub{
-  margin:16px 0 18px;
-  max-width:48ch;
-  font-size:clamp(15.5px,1.3vw,18px);
-  color:var(--redup);
-  line-height:1.52;
+.dunia-kontrol-atas{
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+}
+.dunia-btn-mini{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:36px;
+  padding:0 13px;
+  border-radius:999px;
+  border:1px solid var(--garis-kuat);
+  background:var(--kaca);
+  backdrop-filter:blur(12px);
+  color:var(--tinta);
+  font:500 12.5px/1 var(--mono);
+  transition:border-color .2s,color .2s,background-color .2s,transform .25s var(--spring);
+}
+.dunia-btn-mini svg{width:14px;height:14px}
+.dunia-btn-mini:hover{border-color:var(--aksen);color:var(--aksen);transform:translateY(-1px)}
+
+/* Panggung 3D Perspektif */
+.panggung-3d{
+  position:relative;
+  flex:1;
+  min-height:clamp(300px,44vh,440px);
+  display:grid;
+  place-items:center;
+  perspective:1380px;
+  perspective-origin:50% 46%;
+  cursor:grab;
+  touch-action:pan-y;
+  user-select:none;
+  margin:8px 0;
+}
+.panggung-3d.menyeret{cursor:grabbing}
+
+.kamera-3d{
+  position:relative;
+  width:100%;
+  height:100%;
+  display:grid;
+  place-items:center;
+  transform-style:preserve-3d;
+  transform:translateZ(0) rotateX(var(--cam-rx,0deg)) rotateY(var(--cam-ry,0deg));
+  transition:transform .28s ease-out;
+}
+.dunia-3d.masuk-3d .kamera-3d{
+  animation:masukRuang3D 1.15s cubic-bezier(.16,1,.3,1) both;
 }
 
-/* Strip telemetri mono yang dinamis dari data.js */
-.telemetri{
+/* Cincin lantai holografik tipis di bawah monolit 3D */
+.lantai-3d{
+  position:absolute;
+  width:min(760px,82vw);
+  height:min(760px,82vw);
+  border-radius:50%;
+  border:1px solid rgba(var(--cahaya-rgb)/.18);
+  background:radial-gradient(circle at 50% 50%,rgba(var(--cahaya-rgb)/.12),rgba(var(--cahaya-rgb)/.03) 42%,transparent 68%);
+  transform:translateY(148px) rotateX(78deg);
+  pointer-events:none;
+}
+.lantai-3d::before{
+  content:"";
+  position:absolute;
+  inset:18%;
+  border-radius:50%;
+  border:1px dashed rgba(var(--cahaya-rgb)/.22);
+}
+
+.cincin-3d{
+  position:relative;
+  width:clamp(250px,28vw,380px);
+  aspect-ratio:16/10;
+  transform-style:preserve-3d;
+  transform:translateZ(calc(var(--radius,460px) * -1)) rotateY(var(--rotasi,0deg));
+  will-change:transform;
+}
+
+/* Setiap karya adalah monolit kaca 3D yang melayang dalam cincin ruang */
+.monolit{
+  position:absolute;
+  inset:0;
+  border-radius:18px;
+  overflow:hidden;
+  background:var(--permukaan);
+  border:1px solid var(--garis-kuat);
+  box-shadow:0 28px 60px -24px rgba(0,0,0,.78);
+  transform-style:preserve-3d;
+  transform:rotateY(var(--sudut-y,0deg)) translateZ(var(--radius,460px)) scale(var(--skala,.86));
+  opacity:var(--op,.42);
+  filter:brightness(var(--cerah,.68));
+  transition:opacity .32s var(--ease),filter .32s var(--ease),border-color .28s,box-shadow .32s;
+  cursor:pointer;
+  backface-visibility:hidden;
+}
+.monolit.aktif{
+  border-color:var(--aksen);
+  box-shadow:0 32px 72px -20px rgba(0,0,0,.85),0 0 0 1px var(--aksen-garis),0 0 38px -14px rgba(var(--cahaya-rgb)/.42);
+  z-index:6;
+}
+.monolit img,
+.monolit video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  pointer-events:none;
+}
+.monolit video{position:absolute;inset:0}
+.monolit-atas{
+  position:absolute;
+  top:10px;left:10px;right:10px;
+  z-index:2;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  pointer-events:none;
+}
+.monolit-idx{
+  padding:4px 9px;
+  border-radius:999px;
+  background:rgba(5,9,8,.76);
+  border:1px solid rgba(255,255,255,.15);
+  backdrop-filter:blur(8px);
+  color:#eef3f0;
+  font:600 11px/1 var(--mono);
+  font-variant-numeric:tabular-nums;
+}
+.monolit-harga{
+  padding:4px 9px;
+  border-radius:999px;
+  background:rgba(5,9,8,.76);
+  border:1px solid rgba(255,255,255,.15);
+  backdrop-filter:blur(8px);
+  color:#2ee59d;
+  font:600 11px/1 var(--mono);
+  font-variant-numeric:tabular-nums;
+}
+.monolit-harga.gratis{
+  background:rgba(46,229,157,.92);
+  color:#051a11;
+  border-color:transparent;
+}
+.monolit-label{
+  position:absolute;
+  inset:auto 0 0;
+  z-index:2;
+  padding:28px 14px 12px;
+  background:linear-gradient(to top,rgba(5,8,7,.92),rgba(5,8,7,.52) 55%,transparent);
+  color:#eef3f0;
+  text-align:left;
+  pointer-events:none;
+}
+.monolit-label small{
+  display:block;
+  font:500 10.5px/1 var(--mono);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#2ee59d;
+  margin-bottom:4px;
+}
+.monolit-label strong{
+  display:block;
+  font:600 17px/1.2 var(--sans);
+  letter-spacing:-.02em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* Panah navigasi ruang 3D */
+.nav-3d{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:8;
+  width:46px;height:46px;
+  border-radius:50%;
+  border:1px solid var(--garis-kuat);
+  background:var(--kaca);
+  backdrop-filter:blur(14px);
+  color:var(--tinta);
+  display:grid;
+  place-items:center;
+  transition:border-color .2s,background-color .2s,color .2s,transform .25s var(--spring);
+}
+.nav-3d-kiri{left:clamp(0px,1vw,16px)}
+.nav-3d-kanan{right:clamp(0px,1vw,16px)}
+.nav-3d:hover{
+  border-color:var(--aksen);
+  background:var(--aksen);
+  color:var(--aksen-teks);
+  transform:translateY(-50%) scale(1.08);
+}
+
+/* HUD Holografik di bawah panggung 3D */
+.dunia-bawah{
+  position:relative;
+  z-index:5;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+}
+.hud-3d{
+  width:min(860px,100%);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:16px 24px;
+  padding:16px 20px;
+  border-radius:20px;
+  background:var(--kaca);
+  border:1px solid var(--garis-kuat);
+  backdrop-filter:blur(22px) saturate(140%);
+  -webkit-backdrop-filter:blur(22px) saturate(140%);
+  box-shadow:var(--bayangan);
+}
+.hud-kiri{min-width:0}
+.hud-meta{
   display:flex;
   flex-wrap:wrap;
-  justify-content:center;
-  gap:8px 20px;
-  margin-bottom:20px;
-  padding:7px 18px;
+  align-items:center;
+  gap:8px;
+  margin-bottom:6px;
+  font:600 11.5px/1 var(--mono);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--aksen);
+}
+.hud-harga{
+  padding:3px 9px;
+  border-radius:999px;
+  background:var(--permukaan-2);
+  border:1px solid var(--garis);
+  color:var(--tinta);
+}
+.hud-3d h2{
+  font-size:clamp(20px,2.2vw,26px);
+  letter-spacing:-.025em;
+  margin-bottom:4px;
+}
+.hud-ringkas{
+  font-size:14.5px;
+  color:var(--redup);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.hud-kanan{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+}
+.hud-kreator{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 12px 5px 5px;
   border-radius:999px;
   border:1px solid var(--garis);
   background:var(--permukaan);
-  font:500 12px/1.2 var(--mono);
-  letter-spacing:.04em;
-  color:var(--redup);
+  font-size:13px;
+  font-weight:500;
+  text-decoration:none;
+  transition:border-color .2s,color .2s;
 }
-.telemetri span{display:inline-flex;align-items:center;gap:6px}
-.telemetri b{color:var(--tinta);font-weight:600;font-variant-numeric:tabular-nums}
-.telemetri .pisah{opacity:.3}
+.hud-kreator img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.hud-kreator:hover{border-color:var(--aksen-garis);color:var(--aksen)}
+.hud-aksi{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:40px;
+  padding:0 18px;
+  border-radius:999px;
+  border:1px solid var(--aksen);
+  background:var(--aksen);
+  color:var(--aksen-teks);
+  font-size:13.5px;
+  font-weight:600;
+  text-decoration:none;
+  transition:background-color .2s,transform .25s var(--spring);
+}
+.hud-aksi:hover{background:var(--aksen-tua);transform:translateY(-1px)}
+.hud-aksi.sekunder{
+  background:var(--permukaan);
+  border-color:var(--garis-kuat);
+  color:var(--tinta);
+}
+.hud-aksi.sekunder:hover{border-color:var(--aksen);color:var(--aksen);background:var(--aksen-lembut)}
+.hud-aksi svg{width:15px;height:15px}
 
-/* Kotak pencarian hero bergaya command dock */
+/* Filter ruang 3D */
+.filter-3d{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:6px;
+}
+.filter-3d button{
+  min-height:34px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid var(--garis);
+  background:var(--permukaan);
+  color:var(--redup);
+  font:500 12.5px/1 var(--sans);
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:border-color .2s,background-color .2s,color .2s,transform .2s var(--spring);
+}
+.filter-3d button span{font:500 11px/1 var(--mono);opacity:.65}
+.filter-3d button:hover{border-color:var(--garis-kuat);color:var(--tinta)}
+.filter-3d button[aria-selected="true"]{
+  background:var(--aksen);
+  border-color:var(--aksen);
+  color:var(--aksen-teks);
+}
+.filter-3d button[aria-selected="true"] span{opacity:.85}
+
+/* Baris pencarian kompak di bawah ruang 3D */
+.cari-3d-baris{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
 #form-cari{
   position:relative;
   width:100%;
-  max-width:540px;
+  max-width:480px;
   display:flex;
   align-items:center;
-  border-radius:16px;
+  border-radius:14px;
   background:var(--permukaan);
   border:1px solid var(--garis-kuat);
-  box-shadow:0 16px 36px -24px rgba(0,0,0,.55);
-  transition:border-color .25s,box-shadow .25s,transform .25s var(--ease);
+  transition:border-color .25s,box-shadow .25s;
 }
 #form-cari:focus-within{
   border-color:var(--aksen);
-  box-shadow:0 0 0 3px var(--aksen-lembut),0 20px 44px -24px rgba(0,0,0,.6);
+  box-shadow:0 0 0 3px var(--aksen-lembut);
 }
 .cari-ikon{
   position:absolute;
-  left:18px;
+  left:15px;
   color:var(--redup);
   pointer-events:none;
   transition:color .2s;
@@ -372,21 +997,21 @@ header.tergulir .bilah-dalam{
 #form-cari:focus-within .cari-ikon{color:var(--aksen)}
 #cari{
   width:100%;
-  height:52px;
-  padding:0 104px 0 48px;
+  height:44px;
+  padding:0 96px 0 42px;
   border:0;
   background:none;
   appearance:none;
   outline:0;
-  font-size:15.5px;
+  font-size:14.5px;
 }
 #cari::placeholder{color:var(--redup-2);opacity:1}
 #cari::-webkit-search-cancel-button{display:none}
 #hapus-cari{
   position:absolute;
-  right:56px;
-  width:36px;height:36px;
-  border-radius:10px;
+  right:52px;
+  width:32px;height:32px;
+  border-radius:8px;
   display:grid;
   place-items:center;
   border:0;
@@ -396,127 +1021,36 @@ header.tergulir .bilah-dalam{
 #hapus-cari:hover{color:var(--tinta);background:var(--permukaan-2)}
 .kunci-tombol{
   position:absolute;
-  right:10px;
+  right:8px;
   border:0;
   background:none;
-  padding:6px;
-  border-radius:10px;
+  padding:4px;
+  border-radius:8px;
   display:inline-flex;
   align-items:center;
 }
 .kunci-tombol:hover .kunci{border-color:var(--aksen);color:var(--aksen)}
 
-.pintasan-cari{
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  align-items:center;
-  gap:8px;
-  margin-top:12px;
+.petunjuk-3d{
+  font:500 11.5px/1.3 var(--mono);
+  color:var(--redup-2);
+  text-align:center;
 }
-.pintasan-label{font:500 12px/1 var(--mono);color:var(--redup-2);margin-right:2px}
-.pintasan-cari button{
-  min-height:30px;
-  padding:0 12px;
-  border-radius:999px;
-  border:1px solid var(--garis);
-  background:transparent;
-  color:var(--redup);
-  font-size:13px;
-  transition:border-color .2s,color .2s,background-color .2s,transform .2s var(--spring);
-}
-.pintasan-cari button:hover{
-  border-color:var(--aksen-garis);
-  background:var(--aksen-lembut);
-  color:var(--aksen);
-  transform:translateY(-1px);
-}
-
-/* Kipas kartu hero 3D interaktif */
-.kipas-panggung{
-  perspective:1300px;
-  overflow:visible;
-}
-.kipas{
-  --l:.84;
-  --w:clamp(84px,12.2vw,176px);
-  position:relative;
-  height:calc(var(--w)*1.25 + 88px);
-  margin:clamp(26px,2.8vw,40px) 0 0;
-  padding:0;
-  list-style:none;
-  transform-style:preserve-3d;
-  transform:rotateX(var(--deck-rx,0deg)) rotateY(var(--deck-ry,0deg));
-  transition:transform .25s ease-out;
-}
-.kipas li{
-  position:absolute;
-  left:50%;top:16px;
-  width:var(--w);
-  margin-left:calc(var(--w)/-2);
-  padding:0;border:0;
-  --f:calc(var(--buka)*var(--lipat));
-  transform:
-    translate3d(calc(var(--i)*var(--w)*var(--l)*var(--f)),calc(var(--j)*var(--j)*var(--w)*.036*var(--f)),calc((3 - var(--j))*18px))
-    rotate(calc(var(--i)*4.2deg*var(--f)));
-  transition:opacity .35s var(--ease),filter .35s var(--ease);
-}
-.kipas a{
-  position:relative;
-  display:block;
-  border-radius:var(--sudut);
-  overflow:hidden;
+.petunjuk-3d kbd{
+  padding:2px 5px;
+  border-radius:5px;
   border:1px solid var(--garis-kuat);
   background:var(--permukaan);
-  box-shadow:0 24px 44px -20px rgba(0,0,0,.65);
-  transition:transform .42s var(--spring),border-color .25s,box-shadow .35s;
+  color:var(--redup);
+  font:inherit;
 }
-.kipas img{width:100%;aspect-ratio:4/5;object-fit:cover}
-.kipas-hud{
-  position:absolute;
-  inset:auto 8px 8px;
-  padding:8px 10px;
-  border-radius:11px;
-  background:rgba(9,12,11,.82);
-  border:1px solid rgba(255,255,255,.14);
-  backdrop-filter:blur(12px);
-  color:#eef3f0;
-  text-align:left;
-  opacity:0;
-  transform:translateY(8px);
-  transition:opacity .25s var(--ease),transform .32s var(--spring);
-  pointer-events:none;
-}
-.kipas-hud strong{display:block;font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kipas-hud span{display:block;margin-top:2px;font:500 11px/1.2 var(--mono);color:#2ee59d}
-.kipas li:hover,.kipas li:focus-within{z-index:10}
-.kipas li:hover a,.kipas li:focus-within a{
-  transform:translateY(-22px) scale(1.06) rotate(calc(var(--i)*-3.2deg));
-  border-color:var(--aksen);
-  box-shadow:0 32px 56px -22px rgba(0,0,0,.85);
-}
-.kipas li:hover .kipas-hud,.kipas li:focus-within .kipas-hud{opacity:1;transform:translateY(0)}
-@media(hover:hover){
-  .kipas:has(li:hover) li:not(:hover){opacity:.52;filter:saturate(.7)}
-}
-.nama{
-  position:absolute;
-  top:-16px;left:10px;
-  z-index:2;
-  padding:5px 11px;
-  border-radius:999px;
-  background:var(--permukaan);
-  border:1px solid var(--aksen-garis);
-  color:var(--aksen);
-  font:600 12px/1.2 var(--mono);
-  box-shadow:0 8px 20px -8px rgba(0,0,0,.5);
-  transform-origin:0 100%;
-  pointer-events:none;
-}
-.kipas li[data-sisi="kanan"] .nama{left:auto;right:10px;transform-origin:100% 100%}
-.hero.ringkas .kipas-panggung,.hero.ringkas .telemetri{display:none}
-@property --buka{syntax:"<number>";inherits:true;initial-value:1}
-@property --lipat{syntax:"<number>";inherits:true;initial-value:1}
+
+.dunia-3d.ringkas{min-height:0;padding-bottom:12px}
+.dunia-3d.ringkas .panggung-3d,
+.dunia-3d.ringkas .hud-3d,
+.dunia-3d.ringkas .filter-3d,
+.dunia-3d.ringkas .petunjuk-3d,
+.dunia-3d.ringkas .dunia-atas{display:none}
 
 /* Kapsul kategori dengan hitungan mono */
 .kategori{
@@ -1348,10 +1882,10 @@ dialog::backdrop{
   .profil{grid-template-columns:clamp(100px,18vw,160px) minmax(0,1fr)}
   .profil .sisi{grid-column:1/-1}
 }
-@media(max-width:820px){
-  .kipas{--l:.68;--w:23vw;height:calc(var(--w)*1.25 + 84px)}
-  .kipas li:first-child,.kipas li:last-child{display:none}
-  .nama{font-size:11px;padding:4px 8px}
+@media(max-width:960px){
+  .dunia-atas{grid-template-columns:1fr auto;row-gap:10px}
+  .dunia-judul{grid-column:1/-1;order:3;text-align:left;font-size:24px}
+  .hud-3d{grid-template-columns:minmax(0,1fr);gap:14px}
 }
 @media(max-width:690px){
   #buka-cari{min-width:40px;width:40px;padding:0;justify-content:center}
@@ -1359,10 +1893,22 @@ dialog::backdrop{
   .ajak span{display:none}
   .ajak{width:40px;padding:0;justify-content:center}
   .merek-teks{font-size:15.5px}
-  .telemetri{display:grid;grid-template-columns:repeat(2,auto);justify-items:center;font-size:11px;gap:6px 16px;padding:10px 16px;border-radius:16px}
-  .telemetri .pisah{display:none}
+  .portal-kursor{display:none}
+  .portal-bawah{flex-direction:column;gap:10px;bottom:18px}
+  .dunia-3d{min-height:auto;padding-top:10px}
+  .dunia-kode{font-size:10.5px;padding:5px 9px}
+  .dunia-btn-mini span{display:none}
+  .dunia-btn-mini{width:36px;padding:0;justify-content:center}
+  .panggung-3d{min-height:250px}
+  .cincin-3d{width:min(260px,74vw)}
+  .nav-3d{width:38px;height:38px}
+  .hud-3d{padding:14px}
+  .hud-ringkas{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .hud-kanan{width:100%;gap:8px}
+  .hud-kreator{flex:1 0 100%;justify-content:flex-start}
+  .hud-aksi{flex:1;justify-content:center;white-space:nowrap;padding:0 14px}
   .kunci-tombol{display:none}
-  #cari{padding:0 44px 0 44px;font-size:15px}
+  #cari{padding:0 44px 0 42px;font-size:15px}
   #hapus-cari{right:6px}
   .grid,.grid.tangga,.uraian{grid-template-columns:minmax(0,1fr)}
   .tangga .kartu:nth-child(n){margin-block:0}
@@ -1383,19 +1929,15 @@ dialog::backdrop{
 @media(hover:none){
   .kartu:hover::before,.kartu:hover::after{opacity:0}
   .kartu:hover{transform:none;box-shadow:none}
+  .portal-kursor{display:none}
 }
 @media(prefers-reduced-motion:reduce){
-  .kartu,.gbr img,.bilah-dalam,.bagian::before,.tab::before,.deret-track{transition:none!important;animation:none!important}
+  .kartu,.gbr img,.bilah-dalam,.bagian::before,.tab::before,.deret-track,.cincin,.portal-logo,.portal-judul{transition:none!important;animation:none!important}
   .kartu:hover{transform:none}
 }
 
 /* Gerak kinetik utama */
 @media screen and (prefers-reduced-motion:no-preference) and (max-height:2000px){
-  .k-wrap{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
-  .k{display:inline-block}
-  h1 .k{animation:muncul .72s var(--ease) calc(var(--n)*65ms) both}
-  .kipas{animation:buka 1.05s var(--ease) .35s both}
-  .nama{animation:pop .48s var(--spring) 1.2s both}
   ::view-transition-group(karya){animation-duration:.48s;animation-timing-function:var(--ease)}
   .ganti .grid>*{animation:geserkartu .52s var(--ease) backwards}
   .ganti .grid>:nth-child(3n+2){animation-delay:55ms}
@@ -1404,7 +1946,6 @@ dialog::backdrop{
   .potret div{will-change:opacity}
   .enam.menumpuk .potret{pointer-events:none}
   @supports(animation-timeline:view()){
-    .kipas li{animation:lipat linear both;animation-timeline:scroll(root);animation-range:50px 580px}
     @media(min-width:1081px){
       .tangga{view-timeline:--tangga}
       .tangga .kartu:nth-child(-n+3) .gbr{animation:bagi linear both;animation-timeline:--tangga;animation-range:cover 40px cover 480px}
@@ -1416,10 +1957,38 @@ dialog::backdrop{
   }
 }
 
-@keyframes muncul{from{opacity:0;transform:translateY(105%);filter:blur(4px)}}
-@keyframes buka{from{--buka:0}}
-@keyframes lipat{to{--lipat:.12}}
-@keyframes pop{from{opacity:0;scale:.5;translate:0 6px}}
+@keyframes kelipLogo{
+  0%,100%{opacity:1;filter:drop-shadow(0 0 22px rgba(46,229,157,.48))}
+  42%{opacity:.88;filter:drop-shadow(0 0 12px rgba(46,229,157,.24))}
+  45%{opacity:.34;filter:drop-shadow(0 0 4px rgba(46,229,157,.12))}
+  48%{opacity:1;filter:drop-shadow(0 0 32px rgba(46,229,157,.85))}
+  52%{opacity:.78}
+  56%{opacity:1}
+}
+@keyframes kelipTeks{
+  0%,100%{opacity:1}
+  44%{opacity:.92}
+  46%{opacity:.36}
+  49%{opacity:1}
+  82%{opacity:.78}
+  84%{opacity:1}
+}
+@keyframes putarCincin{to{transform:rotate(360deg)}}
+@keyframes portalSedot{
+  0%{transform:translate3d(var(--mx,0px),var(--my,0px),0) scale(1);opacity:1;filter:blur(0)}
+  18%{transform:translate3d(0,0,0) scale(.76);opacity:1;filter:blur(0)}
+  100%{transform:translate3d(0,0,0) scale(16);opacity:0;filter:blur(18px)}
+}
+@keyframes portalKilat{
+  0%{opacity:0;transform:scale(.4)}
+  48%{opacity:.22;transform:scale(1.1)}
+  76%{opacity:.92;transform:scale(1.8)}
+  100%{opacity:0;transform:scale(2.4)}
+}
+@keyframes masukRuang3D{
+  0%{opacity:0;transform:translateZ(-1500px) scale(.54) rotateX(10deg)}
+  100%{opacity:1;transform:translateZ(0) scale(1) rotateX(var(--cam-rx,0deg))}
+}
 @keyframes bagi{from{translate:var(--x) var(--y);rotate:var(--r)}}
 @keyframes geserkartu{from{opacity:0;translate:calc(var(--arah,1)*56px) 0}}
 @keyframes terang{from{opacity:0}}
